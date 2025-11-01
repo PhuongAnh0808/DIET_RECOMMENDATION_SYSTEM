@@ -12,8 +12,6 @@ def local_css(file_name):
 
 local_css("assets/style.css")
 
-st.sidebar.success("Select a recommendation app.")
-
 def get_base64_image(path):
     with open(path, "rb") as f:
         return base64.b64encode(f.read()).decode()

@@ -4,7 +4,7 @@ from ImageFinder.ImageFinder import get_images_links as find_image
 import pandas as pd
 from streamlit_echarts import st_echarts
 
-st.set_page_config(page_title="Custom Food Recommendation", layout="wide")
+st.set_page_config(page_title="Custom Food Recommendation", layout="wide", initial_sidebar_state="expanded")
 
 def local_css(file_name):
     import pathlib
@@ -230,16 +230,38 @@ if generated:
 
 if st.session_state.custom_generated:
     recs = st.session_state.custom_recommendations
-    with st.container():
-        st.markdown("### Recommended Dishes")
-        cols = st.columns(3)
-        for i, recipe in enumerate(recs):
-            with cols[i % 3]:
-                st.markdown(
-                    f"<img class='dish-img' src='{recipe['image_link']}'/>",
-                    unsafe_allow_html=True
-                )
-                st.markdown(f"<p class='dish-title'>{recipe['Name']}</p>", unsafe_allow_html=True)
-                st.markdown(f"<span class='kcal-label'>{recipe['Calories']} kcal</span>", unsafe_allow_html=True)
+    st.markdown("### Recommended Dishes")
+
+    cols = st.columns(3, gap="large")  # 3 cột đẹp hơn
+    for idx, recipe in enumerate(recs):
+        col = cols[idx % 3]
+        with col:
+            st.markdown(f"<img src='{recipe['image_link']}' class='recipe-img'>", unsafe_allow_html=True)
+            st.markdown(f"<div class='recipe-title'>{recipe['Name']}</div>", unsafe_allow_html=True)
+
+            # Nutrition Table
+            nutritions_df = pd.DataFrame({
+                "Calories": [recipe["Calories"]],
+                "Protein": [recipe["ProteinContent"]],
+                "Carbs": [recipe["CarbohydrateContent"]],
+                "Fat": [recipe["FatContent"]],
+            })
+            st.dataframe(nutritions_df, hide_index=True, use_container_width=True)
+
+            # View Details expander
+            with st.expander("View Details"):
+                st.markdown("**Ingredients:**")
+                for ing in recipe.get('RecipeIngredientParts', []):
+                    st.markdown(f"- {ing}")
+
+                st.markdown("**Instructions:**")
+                for step in recipe.get('RecipeInstructions', []):
+                    st.markdown(f"- {step}")
+
+                st.markdown(f"**Cook Time:** {recipe.get('CookTime', '')} min")
+                st.markdown(f"**Prep Time:** {recipe.get('PrepTime', '')} min")
+                st.markdown(f"**Total Time:** {recipe.get('TotalTime', '')} min")
+
+    # KEEP Overview chart
     with st.container():
         display.display_overview(recs)
